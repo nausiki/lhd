@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>左手デバイスの設定</title>
+<meta name="claude:search" content="自作の左手デバイス（12キー、横3×縦4）のキー割り当てをブラウザで変える設定ページ。USBでつないだ本体とWeb Serialで通信し、キーを選んで4つの枠に割り当てたいキーを押すと記憶する。ゲームのキーコンフィグ画面のような見た目。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ゲームのキーコンフィグ画面。迷わず、押せば入る
+   IDEA: 本体を真上から見た図に、各キーの割り当てが書かれている
+   PICTURE: 暗い台に並ぶ12個の大きなキー。押すと光る
+   COLOUR and TYPE: 濃いスレート、フィラメントオレンジ、待ち受けは点滅／Zen Kaku Gothic New
+   LAYOUT: 左に本体の図、右に選んだキーの設定。狭い画面では縦に積む */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#121417);--ink:light-dark(#1b1e22,#e9e7e2);--mute:light-dark(#5f646b,#a3a7ad);--line:light-dark(#dcd9d2,#2a2e34);--card:light-dark(#fff,#1a1d21);--stage:#1d2329;--acc:#ff7a1a;--acc-ink:light-dark(#b34c00,#ffa45c);--ok:#2fb36b;--bad:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:18px max(4vw,16px) 12px;max-width:1100px;margin:0 auto}
+h1{font-size:28px;line-height:1.1;margin:0;flex:1 1 auto}
+.pill{font-size:14px;padding:5px 12px;border-radius:99px;background:light-dark(#e9e6df,#2a3038);white-space:nowrap}
+.pill.on{background:light-dark(#dff3e7,#1f3b2a);color:light-dark(#1d6b40,#8fe3b0)}
+button{font:inherit;font-size:15px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--acc);border-color:var(--acc);color:#1b1206;font-weight:700}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:0 max(4vw,16px) 32px;max-width:1100px;margin:0 auto}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.notice{max-width:1100px;margin:0 auto 12px;padding:0 max(4vw,16px)}
+.notice div{background:light-dark(#fff1e6,#3a2615);color:light-dark(#8a3d00,#ffc38f);border-radius:12px;padding:12px 14px}
+</style>
+<header><h1>左手デバイスの設定</h1><span class="pill" id="st">未接続</span><button class="main" id="conn">本体とつなぐ</button></header>
+<div class="notice" id="notice" hidden><div id="noticeText"></div></div>
+<div class="wrap">
+<style>
+.stage{background:var(--stage);border-radius:16px;padding:clamp(14px,3vw,28px);color:#e9e7e2}
+.dev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:440px;margin:0 auto}
+.k{aspect-ratio:1/1;border-radius:14px;border:2px solid #3a4048;background:#262d35;color:#e9e7e2;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:6px;cursor:pointer;font:inherit;text-align:center;transition:background .06s,border-color .06s}
+.k b{font-size:clamp(14px,2.6vw,19px);line-height:1.15;overflow-wrap:anywhere}
+.k small{font-size:12px;color:#8e959e}
+.k.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.k.down{background:var(--acc);color:#1b1206}
+.k.down small{color:#3a1d00}
+.hint{color:#a3a7ad;font-size:14px;text-align:center;margin:14px 0 0}
+.wiz{background:#2b1d10;border:1px solid var(--acc);color:#ffd2ad;border-radius:12px;padding:12px 14px;margin:0 auto 14px;max-width:440px;font-size:16px}
+</style>
+<div class="stage">
+<div class="wiz" id="wiz" hidden></div>
+<div class="dev" id="dev"></div>
+<p class="hint">本体のキーを押すと、ここの同じキーが光ります。四隅を5秒押し続けると、いつでもこのページが開きます。</p>
+</div>
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;align-self:start}
+.panel h2{font-size:17px;margin:0 0 4px}
+.panel p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.slot{display:grid;grid-template-columns:3.4em minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:8px}
+.slot span{color:var(--mute);font-size:14px}
+.sb{text-align:left;min-height:48px;font-size:17px;font-weight:700}
+.sb.empty{font-weight:400;color:var(--mute)}
+.sb.listen{border-color:var(--acc);color:var(--acc-ink);animation:pulse 1s infinite}
+@keyframes pulse{50%{background:light-dark(#fff1e6,#3a2615)}}
+select{font:inherit;font-size:15px;width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 8px;margin:4px 0 14px}
+.acts{display:grid;gap:8px;margin-top:6px}
+.confirm{background:light-dark(#fde8e8,#3a1d1f);border-radius:10px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+#msg{font-size:14px;color:var(--acc-ink);min-height:1.3em;margin-top:8px}
+</style>
+<div class="panel">
+<h2 id="selName">キーを選んでください</h2>
+<p>枠を押して「待ち受け」にしてから、割り当てたいキーをキーボードで押します。同時押しにしたいときは、別の枠に1つずつ入れます（例：Ctrl と Z）。</p>
+<div id="slots"></div>
+<label for="special" style="font-size:14px;color:var(--mute)">キーボードで押せないキーは一覧から（待ち受け中の枠に入ります）</label>
+<select id="special"></select>
+<div class="acts">
+<button class="main" id="save" disabled>本体に保存</button>
+<button id="wizBtn">キーの配置合わせ</button>
+<button id="resetBtn">初期設定に戻す</button>
+<div class="confirm" id="confirm" hidden>本体の設定を初期状態に戻します。<button id="resetYes">戻す</button><button id="resetNo">やめる</button></div>
+</div>
+<div id="msg" role="status"></div>
+</div>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const N = 12, POS = ['左上', '上・中', '右上', '2段目・左', '2段目・中', '2段目・右', '3段目・左', '3段目・中', '3段目・右', '左下', '下・中', '右下'];
+// KeyboardEvent.code → USB HIDの番号
+const HID = {}, NAME = {};
+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((c, i) => { HID['Key' + c] = 4 + i; NAME[4 + i] = c; });
+'1234567890'.split('').forEach((c, i) => { HID['Digit' + c] = 0x1E + i; NAME[0x1E + i] = c; });
+for (let i = 1; i <= 12; i++) { HID['F' + i] = 0x39 + i; NAME[0x39 + i] = 'F' + i; }
+for (let i = 13; i <= 24; i++) { HID['F' + i] = 0x68 + i - 13; NAME[0x68 + i - 13] = 'F' + i; }
+const T = [['Enter', 0x28, 'Enter'], ['Escape', 0x29, 'Esc'], ['Backspace', 0x2A, 'BS'], ['Tab', 0x2B, 'Tab'], ['Space', 0x2C, 'Space'], ['Minus', 0x2D, '-'], ['Equal', 0x2E, '^'],
+  ['BracketLeft', 0x2F, '@'], ['BracketRight', 0x30, '['], ['Backslash', 0x31, ']'], ['Semicolon', 0x33, ';'], ['Quote', 0x34, ':'], ['Backquote', 0x35, '半角/全角'], ['Comma', 0x36, ','],
+  ['Period', 0x37, '.'], ['Slash', 0x38, '/'], ['CapsLock', 0x39, 'Caps'], ['PrintScreen', 0x46, 'PrtSc'], ['ScrollLock', 0x47, 'ScrLk'], ['Pause', 0x48, 'Pause'], ['Insert', 0x49, 'Ins'],
+  ['Home', 0x4A, 'Home'], ['PageUp', 0x4B, 'PgUp'], ['Delete', 0x4C, 'Del'], ['End', 0x4D, 'End'], ['PageDown', 0x4E, 'PgDn'], ['ArrowRight', 0x4F, '→'], ['ArrowLeft', 0x50, '←'],
+  ['ArrowDown', 0x51, '↓'], ['ArrowUp', 0x52, '↑'], ['NumLock', 0x53, 'NumLk'], ['NumpadDivide', 0x54, 'テン/'], ['NumpadMultiply', 0x55, 'テン*'], ['NumpadSubtract', 0x56, 'テン-'],
+  ['NumpadAdd', 0x57, 'テン+'], ['NumpadEnter', 0x58, 'テンEnter'], ['NumpadDecimal', 0x63, 'テン.'], ['IntlBackslash', 0x64, '＼'], ['ContextMenu', 0x65, 'メニュー'],
+  ['IntlRo', 0x87, 'ろ'], ['KanaMode', 0x88, 'カナ'], ['IntlYen', 0x89, '¥'], ['Convert', 0x8A, '変換'], ['NonConvert', 0x8B, '無変換'],
+  ['ControlLeft', 0xE0, 'Ctrl'], ['ShiftLeft', 0xE1, 'Shift'], ['AltLeft', 0xE2, 'Alt'], ['MetaLeft', 0xE3, 'Win'], ['ControlRight', 0xE4, '右Ctrl'], ['ShiftRight', 0xE5, '右Shift'], ['AltRight', 0xE6, '右Alt'], ['MetaRight', 0xE7, '右Win']];
+for (const [c, h, n] of T) { HID[c] = h; NAME[h] = n; }
+for (let i = 1; i <= 9; i++) { HID['Numpad' + i] = 0x58 + i; NAME[0x58 + i] = 'テン' + i; }
+HID.Numpad0 = 0x62; NAME[0x62] = 'テン0';
+const SPECIAL = [0xE3, ...Array.from({ length: 12 }, (_, i) => 0x68 + i), 0x46, 0x48, 0x47, 0x65, 0x53, 0x39, 0x2B];
+
+let cfg = null, dirty = false, sel = 0, listen = -1, port = null, writer = null, wizard = null;
+const down = new Set();
+const say = t => { $('msg').textContent = t; };
+const label = (i, s) => { const k = cfg.keys[i][s]; return k ? ((cfg.lb && cfg.lb[i] && cfg.lb[i][s]) || NAME[k] || ('#' + k)) : ''; };
+
+$('dev').innerHTML = POS.map((p, i) => `<button class="k" id="k${i}" data-i="${i}"><b></b><small>${p}</small></button>`).join('');
+$('special').innerHTML = '<option value="">一覧から選ぶ…</option>' + SPECIAL.map(h => `<option value="${h}">${NAME[h]}</option>`).join('');
+$('slots').innerHTML = [0, 1, 2, 3].map(s => `<div class="slot"><span>${s + 1}つ目</span><button class="sb" id="s${s}" data-s="${s}"></button><button id="x${s}" data-x="${s}" aria-label="${s + 1}つ目を消す">×</button></div>`).join('');
+
+function render() {
+  for (let i = 0; i < N; i++) {
+    const b = $('k' + i), names = cfg ? [0, 1, 2, 3].map(s => label(i, s)).filter(Boolean) : [];
+    b.querySelector('b').textContent = cfg ? (names.join(' + ') || '（なし）') : '—';
+    b.classList.toggle('sel', i === sel); b.classList.toggle('down', down.has(i));
+  }
+  $('selName').textContent = `選んだキー：${POS[sel]}`;
+  for (let s = 0; s < 4; s++) {
+    const b = $('s' + s), t = cfg ? label(sel, s) : '';
+    b.textContent = listen === s ? 'キーを押してください…' : (t || '（空き）');
+    b.classList.toggle('listen', listen === s); b.classList.toggle('empty', !t && listen !== s);
+    b.disabled = !cfg; $('x' + s).disabled = !cfg;
+  }
+  $('save').disabled = !cfg || !dirty; $('wizBtn').disabled = !cfg; $('resetBtn').disabled = !cfg; $('special').disabled = !cfg;
+  $('save').textContent = dirty ? '本体に保存（未保存の変更あり）' : '本体に保存';
+}
+function setSlot(h, name) {
+  if (listen < 0 || !cfg) return;
+  cfg.lb = cfg.lb || cfg.keys.map(() => []);
+  const ks = cfg.keys[sel], lb = cfg.lb[sel] || (cfg.lb[sel] = []);
+  while (ks.length < 4) ks.push(0); while (lb.length < 4) lb.push('');
+  ks[listen] = h; lb[listen] = name;
+  const next = ks.findIndex((k, s) => s > listen && !k);
+  listen = -1; dirty = true; render();
+  say(`${POS[sel]} に「${name}」を入れました。${next >= 0 ? '' : ''}`);
+}
+function tidy(i) {
+  const ks = cfg.keys[i], lb = (cfg.lb && cfg.lb[i]) || [], k2 = [], l2 = [];
+  ks.forEach((k, s) => { if (k) { k2.push(k); l2.push(lb[s] || NAME[k] || ''); } });
+  cfg.keys[i] = k2; cfg.lb = cfg.lb || cfg.keys.map(() => []); cfg.lb[i] = l2;
+}
+
+document.addEventListener('keydown', e => {
+  if (listen < 0) return;
+  e.preventDefault(); e.stopPropagation();
+  const h = HID[e.code];
+  if (!h) { say(`このキー（${e.code || e.key}）は入れられません。一覧から選んでください。`); return; }
+  let name = NAME[h];
+  if (e.key && e.key.length === 1 && /[^\s]/.test(e.key) && !(h >= 4 && h <= 0x27)) name = e.key.toUpperCase();
+  setSlot(h, name);
+}, true);
+$('dev').addEventListener('click', e => { const b = e.target.closest('.k'); if (!b) return; sel = +b.dataset.i; listen = -1; render(); });
+$('slots').addEventListener('click', e => {
+  const s = e.target.dataset.s, x = e.target.dataset.x;
+  if (s != null) { listen = listen === +s ? -1 : +s; render(); }
+  if (x != null && cfg) { const ks = cfg.keys[sel]; if (ks[+x]) { ks[+x] = 0; tidy(sel); dirty = true; } listen = -1; render(); }
+});
+$('special').addEventListener('change', e => { const h = +e.target.value; e.target.value = ''; if (!h) return;
+  if (listen < 0) { const ks = cfg.keys[sel]; listen = Math.min(ks.filter(Boolean).length, 3); } setSlot(h, NAME[h]); });
+
+// ---- 本体との通信（Web Serial） ----
+async function sendMsg(o) { if (writer) await writer.write(new TextEncoder().encode(JSON.stringify(o) + '\n')); }
+function onMsg(m) {
+  if (m.t === 'cfg') { cfg = m.cfg; cfg.keys.forEach((_, i) => tidy(i)); dirty = false; render(); say('本体の設定を読み込みました。'); }
+  else if (m.t === 'saved') { if (m.ok) { dirty = false; say('本体に保存しました。抜き差ししても残ります。'); } else say('保存できませんでした（割り当てが多すぎます）。'); render(); }
+  else if (m.t === 'key') {
+    if (!cfg) return;
+    const pos = cfg.map.indexOf(m.gp);
+    if (wizard && m.d) { wizStep(m.gp); return; }
+    if (pos < 0) return;
+    if (m.d) { down.add(pos); sel = pos; listen = -1; } else down.delete(pos);
+    render();
+  }
+}
+async function readLoop(p) {
+  const dec = new TextDecoder(); let buf = '';
+  while (p.readable) {
+    const r = p.readable.getReader();
+    try { for (;;) { const { value, done } = await r.read(); if (done) break; buf += dec.decode(value, { stream: true });
+      let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (line) try { onMsg(JSON.parse(line)); } catch (e) {} } } }
+    catch (e) { break; } finally { r.releaseLock(); }
+  }
+}
+async function openPort(p) {
+  try { await p.open({ baudRate: 115200 }); } catch (e) { if (!p.readable) { say('つなげませんでした。ほかのアプリがこの本体を使っていないか確認してください。'); return; } }
+  port = p; writer = p.writable.getWriter();
+  $('st').textContent = '接続中'; $('st').classList.add('on'); $('conn').textContent = '切断';
+  readLoop(p).then(() => { if (port === p) closed(); });
+  await sendMsg({ c: 'pause', on: true }); await sendMsg({ c: 'get' });
+  setTimeout(() => { if (!cfg) say('本体から返事がありません。違うシリアル機器を選んだかもしれません。「切断」してから選び直してください。'); }, 2500);
+}
+function closed() { port = null; writer = null; cfg = null; down.clear(); $('st').textContent = '未接続'; $('st').classList.remove('on'); $('conn').textContent = '本体とつなぐ'; render(); }
+$('conn').addEventListener('click', async () => {
+  if (port) { try { await sendMsg({ c: 'pause', on: false }); writer.releaseLock(); await port.close(); } catch (e) {} closed(); return; }
+  try { openPort(await navigator.serial.requestPort()); } catch (e) { say('本体が選ばれませんでした。'); }
+});
+$('save').addEventListener('click', async () => { if (!cfg) return; say('保存中…'); await sendMsg({ c: 'set', cfg }); });
+$('resetBtn').addEventListener('click', () => { $('confirm').hidden = false; });
+$('resetNo').addEventListener('click', () => { $('confirm').hidden = true; });
+$('resetYes').addEventListener('click', async () => { $('confirm').hidden = true; await sendMsg({ c: 'reset' }); say('初期設定に戻しました。'); });
+window.addEventListener('beforeunload', () => { if (writer) writer.write(new TextEncoder().encode('{"c":"pause","on":false}\n')); });
+
+// ---- キーの配置合わせ ----
+function wizShow() { $('wiz').hidden = !wizard; if (wizard) $('wiz').textContent = `配置合わせ（${wizard.map.length + 1}/12）：本体の「${POS[wizard.map.length]}」のキーを押してください。`; }
+function wizStep(gp) {
+  if (wizard.map.includes(gp)) { $('wiz').textContent = 'そのキーはもう登録しました。' + POS[wizard.map.length] + 'のキーを押してください。'; return; }
+  wizard.map.push(gp);
+  if (wizard.map.length === N) { cfg.map = wizard.map; wizard = null; dirty = true; wizShow(); render(); say('配置を合わせました。「本体に保存」を押すと確定します。'); }
+  else wizShow();
+}
+$('wizBtn').addEventListener('click', () => { wizard = { map: [] }; wizShow(); say('配置合わせ中です。本体のキーを順番に押してください。'); });
+
+if (!('serial' in navigator)) { $('notice').hidden = false; $('noticeText').textContent = 'このブラウザは本体とつなげません。Microsoft Edge か Google Chrome で開いてください。'; $('conn').disabled = true; }
+else navigator.serial.getPorts().then(ps => { if (ps.length) openPort(ps[0]); });
+render();
+}
+</script>
+</body>
+</html>
