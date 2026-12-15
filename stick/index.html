@@ -53,6 +53,8 @@ button.main{background:var(--acc);border-color:var(--acc);color:#1b1206;font-wei
 .k.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 .k.down{background:var(--acc);color:#1b1206}
 .k.miss{border-style:dashed}
+.k.ask{border-color:var(--acc);border-style:solid;animation:ask .8s infinite}
+@keyframes ask{50%{background:#5a3412}}
 .hint{color:#a3a7ad;font-size:14px;text-align:center;margin:14px 0 0}
 .wiz{background:#2b1d10;border:1px solid var(--acc);color:#ffd2ad;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .wiz button{color:#ffd2ad;border-color:#ffd2ad66;min-height:36px;padding:4px 12px}
@@ -148,6 +150,7 @@ function render() {
     b.querySelector('b').textContent = cfg ? (names.join('+') || '—') : '';
     b.classList.toggle('sel', i === sel); b.classList.toggle('down', down.has(i));
     b.classList.toggle('miss', !!wizard && i >= wizard.map.length);
+    b.classList.toggle('ask', !!wizard && i === wizard.map.length);
   }
   $('selName').textContent = `選んだボタン：${POS[sel]}`;
   for (let s = 0; s < 4; s++) {
