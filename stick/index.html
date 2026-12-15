@@ -35,7 +35,7 @@ button.main{background:var(--acc);border-color:var(--acc);color:#1b1206;font-wei
 .notice{max-width:1500px;margin:0 auto 12px;padding:0 max(4vw,16px)}
 .notice div{background:light-dark(#fff1e6,#3a2615);color:light-dark(#8a3d00,#ffc38f);border-radius:12px;padding:12px 14px}
 </style>
-<header><h1>星の翼スティックの設定</h1><span class="pill" id="st">未接続</span><button class="main" id="conn">本体とつなぐ</button></header>
+<header><h1>星の翼スティック 入力設定</h1><span class="pill" id="st">未接続</span><button class="main" id="conn">本体とつなぐ</button></header>
 <div class="notice" id="notice" hidden><div id="noticeText"></div></div>
 <div class="wrap">
 <style>
@@ -44,9 +44,16 @@ button.main{background:var(--acc);border-color:var(--acc);color:#1b1206;font-wei
 .tab{background:#262d35;border-color:#3a4048;color:#e9e7e2}
 .tab.on{background:var(--acc);border-color:var(--acc);color:#1b1206;font-weight:700}
 .run{font-size:13px;color:#a3a7ad;margin-left:auto}
-.dev{position:relative;width:100%;aspect-ratio:1900/1290;container-type:inline-size;margin:0 auto;border:1px solid #2e3843;border-radius:10px;overflow:hidden;
- background-color:#141a20;background-image:linear-gradient(rgba(127,179,201,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(127,179,201,.07) 1px,transparent 1px);background-size:2.6316% 3.876%}
+.dev{position:relative;width:100%;aspect-ratio:2000/1400;container-type:inline-size;margin:0 auto;border:1px solid #2e3843;border-radius:10px;overflow:hidden;
+ background-color:#141a20;background-image:linear-gradient(rgba(127,179,201,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(127,179,201,.07) 1px,transparent 1px);background-size:2.5% 3.5714%}
 .art{position:absolute;pointer-events:none;user-select:none}
+.grp path{fill:rgba(127,179,201,.035);stroke:#2f4350;stroke-width:1.5}
+.grp text{fill:#5d8296;font:600 15px ui-monospace,Consolas,monospace;letter-spacing:2px}
+.hs{position:absolute;border-radius:50%;cursor:pointer;border:2px dashed transparent;transition:border-color .1s,background .1s}
+.hs:hover{border-color:#7fb3c9;background:rgba(127,179,201,.12)}
+.hs.sel{border-color:var(--acc);border-style:solid}
+.hs.down{background:rgba(255,122,26,.45);border-color:var(--acc);border-style:solid}
+.hs.ask{border-color:var(--acc);border-style:solid;animation:ask .8s infinite}
 .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ld polyline{fill:none;stroke:#6f7f8c;stroke-width:2}
 .ld circle{fill:#141a20;stroke:#6f7f8c;stroke-width:2.5}
@@ -92,6 +99,36 @@ select{font:inherit;font-size:15px;width:100%;min-height:44px;border-radius:10px
 .confirm{background:light-dark(#fde8e8,#3a1d1f);border-radius:10px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
 #msg{font-size:14px;color:var(--acc-ink);min-height:1.3em;margin-top:8px}
 </style>
+<style>
+/* SF端末トーン：図と同じ暗い方眼・シアンの細線・オレンジの強調 */
+:root{color-scheme:dark;--bg:#0b1014;--ink:#dce6ec;--mute:#7d909c;--line:#263540;--card:#111920;--stage:#111920;--acc:#ff7a1a;--acc-ink:#ffa45c;--cy:#7fb3c9;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+body{background-color:var(--bg);background-image:linear-gradient(rgba(127,179,201,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(127,179,201,.045) 1px,transparent 1px);background-size:40px 40px;color:var(--ink)}
+header{border-bottom:1px solid var(--line);margin-bottom:16px}
+h1{font-size:24px;letter-spacing:.04em}
+h1::before{content:"CONFIGURATION TERMINAL // STARWARD STICK";display:block;font:600 11px var(--mono);letter-spacing:.25em;color:var(--cy);margin-bottom:6px}
+.pill{font:600 12px var(--mono);letter-spacing:.12em;border-radius:2px;background:transparent;border:1px solid var(--line);color:var(--mute)}
+.pill.on{background:rgba(47,179,107,.12);border-color:#2fb36b;color:#8fe3b0}
+button{border-radius:3px;border-color:#2e3e4a;background:#0f161c;color:var(--ink)}
+button:hover:not(:disabled){border-color:var(--cy)}
+button.main{background:var(--acc);border-color:var(--acc);color:#1b1206}
+.wrap{align-items:stretch}
+.stage,.panel{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px}
+.stage::before,.panel::before{content:"";position:absolute;left:-1px;top:-1px;width:56px;height:3px;background:var(--cy)}
+.stage::after,.panel::after{content:"";position:absolute;right:-1px;bottom:-1px;width:56px;height:3px;background:var(--acc)}
+.panel{align-self:stretch;display:flex;flex-direction:column}
+.panel h2{font-size:18px}
+.panel h2::before{content:"SELECTED INPUT";display:block;font:600 11px var(--mono);letter-spacing:.22em;color:var(--cy);margin-bottom:4px}
+.slot span{font:600 12px var(--mono);letter-spacing:.1em}
+.sb{background:#0b1217;border-color:#2a3a46;font-family:var(--mono)}
+.sb.listen{border-color:var(--acc);color:var(--acc-ink)}
+@keyframes pulse{50%{background:#3a2615}}
+select{background:#0b1217;border-radius:3px;border-color:#2a3a46}
+.confirm{background:#3a1d1f;border-radius:3px}
+.hint{color:var(--mute);font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+.wiz{border-radius:3px}
+.notice div{border-radius:3px;background:#3a2615;color:#ffc38f}
+#msg{font-family:var(--mono);font-size:12px;margin-top:auto;padding-top:12px;letter-spacing:.04em}
+</style>
 <div class="panel">
 <h2 id="selName">キーを選んでください</h2>
 <p>図のボタンを選び、枠を押して「待ち受け」にしてから、割り当てたいキーをキーボードで押します。同時押しにしたいときは、別の枠に1つずつ入れます（例：Ctrl と Z）。</p>
@@ -112,7 +149,7 @@ select{font:inherit;font-size:15px;width:100%;min-height:44px;border-radius:10px
 const $ = id => document.getElementById(id);
 const N = 22;
 // 図：3Dデータからトレスした線画と、引き出し線つきのラベル（座標は 1900×1290 の画面）
-const L = {"SW": 1900, "SH": 1290, "OX": 250, "OY": 120, "IW": 1400, "IH": 1016, "LW": 150, "LH": 58, "P": [{"n": "レバー上", "c": "LV-U", "x": 16, "y": 380, "ax": 554, "ay": 485, "tx": 166, "ty": 409.0, "h": true, "tri": "554,470 526,500 580,496"}, {"n": "レバー左", "c": "LV-L", "x": 16, "y": 560, "ax": 339, "ay": 634, "tx": 166, "ty": 589.0, "h": false, "tri": "314,636 358,654 362,613"}, {"n": "レバー下", "c": "LV-D", "x": 16, "y": 800, "ax": 545, "ay": 777, "tx": 166, "ty": 829.0, "h": false, "tri": "544,796 576,759 515,763"}, {"n": "レバー右", "c": "LV-R", "x": 340, "y": 1216, "ax": 758, "ay": 611, "tx": 415.0, "ty": 1216, "h": false, "tri": "782,609 737,592 738,632"}, {"n": "人差し指", "c": "GR-IDX", "x": 16, "y": 40, "ax": 506, "ay": 175, "tx": 166, "ty": 69.0, "h": true}, {"n": "中指", "c": "GR-MID", "x": 16, "y": 110, "ax": 517, "ay": 256, "tx": 166, "ty": 139.0, "h": true}, {"n": "メイン", "c": "GR-MAIN", "x": 16, "y": 180, "ax": 494, "ay": 239, "tx": 166, "ty": 209.0, "h": false}, {"n": "サブ", "c": "GR-SUB", "x": 560, "y": 16, "ax": 626, "ay": 254, "tx": 635.0, "ty": 74, "h": false}, {"n": "MX上", "c": "MX-U", "x": 676, "y": 1216, "ax": 922, "ay": 529, "tx": 751.0, "ty": 1216, "h": false}, {"n": "MX左", "c": "MX-L", "x": 508, "y": 1216, "ax": 864, "ay": 587, "tx": 583.0, "ty": 1216, "h": false}, {"n": "MX右", "c": "MX-R", "x": 1012, "y": 1216, "ax": 946, "ay": 583, "tx": 1087.0, "ty": 1216, "h": false}, {"n": "MX下", "c": "MX-D", "x": 844, "y": 1216, "ax": 936, "ay": 642, "tx": 919.0, "ty": 1216, "h": false}, {"n": "1段目・左", "c": "PB-1A", "x": 944, "y": 16, "ax": 1071, "ay": 454, "tx": 1019.0, "ty": 74, "h": false}, {"n": "1段目・右", "c": "PB-1B", "x": 1328, "y": 16, "ax": 1178, "ay": 439, "tx": 1403.0, "ty": 74, "h": false}, {"n": "2段目・1", "c": "PB-2A", "x": 752, "y": 16, "ax": 1030, "ay": 543, "tx": 827.0, "ty": 74, "h": false}, {"n": "2段目・2", "c": "PB-2B", "x": 1136, "y": 16, "ax": 1141, "ay": 521, "tx": 1211.0, "ty": 74, "h": false}, {"n": "2段目・3", "c": "PB-2C", "x": 1520, "y": 16, "ax": 1252, "ay": 509, "tx": 1595.0, "ty": 74, "h": false}, {"n": "2段目・4", "c": "PB-2D", "x": 1712, "y": 16, "ax": 1368, "ay": 514, "tx": 1787.0, "ty": 74, "h": false}, {"n": "3段目・1", "c": "PB-3A", "x": 1180, "y": 1216, "ax": 1068, "ay": 625, "tx": 1255.0, "ty": 1216, "h": false}, {"n": "3段目・2", "c": "PB-3B", "x": 1348, "y": 1216, "ax": 1183, "ay": 601, "tx": 1423.0, "ty": 1216, "h": false}, {"n": "3段目・3", "c": "PB-3C", "x": 1516, "y": 1216, "ax": 1298, "ay": 589, "tx": 1591.0, "ty": 1216, "h": false}, {"n": "3段目・4", "c": "PB-3D", "x": 1684, "y": 1216, "ax": 1418, "ay": 594, "tx": 1759.0, "ty": 1216, "h": false}]};
+const L = {"SW": 2000, "SH": 1400, "OX": 380, "OY": 170, "IW": 1400, "IH": 1016, "LH": 54, "P": [{"n": "レバー上", "c": "LV-U", "x": 162, "y": 868, "ax": 684, "ay": 535, "h": true, "tri": "684,520 656,550 710,546", "w": 132, "pts": "228,868 684,535", "hw": 70, "hh": 52, "hy": 535}, {"n": "レバー左", "c": "LV-L", "x": 24, "y": 930, "ax": 469, "ay": 684, "h": false, "tri": "444,686 488,704 492,663", "w": 132, "pts": "90,930 469,684", "hw": 70, "hh": 52, "hy": 684}, {"n": "レバー下", "c": "LV-D", "x": 162, "y": 992, "ax": 675, "ay": 827, "h": false, "tri": "674,846 706,809 645,813", "w": 132, "pts": "294,1019 675,827", "hw": 70, "hh": 52, "hy": 827}, {"n": "レバー右", "c": "LV-R", "x": 300, "y": 930, "ax": 888, "ay": 661, "h": false, "tri": "912,659 867,642 868,682", "w": 132, "pts": "366,930 888,661", "hw": 70, "hh": 52, "hy": 661}, {"n": "人差し指", "c": "GR-IDX", "x": 34, "y": 58, "ax": 636, "ay": 225, "h": true, "w": 150, "pts": "184,85 204,85 636,225", "hw": 46, "hh": 34, "hy": 225}, {"n": "中指", "c": "GR-MID", "x": 34, "y": 122, "ax": 647, "ay": 306, "h": true, "w": 150, "pts": "184,149 204,149 647,306", "hw": 46, "hh": 34, "hy": 306}, {"n": "メイン", "c": "GR-MAIN", "x": 198, "y": 58, "ax": 624, "ay": 289, "h": false, "w": 150, "pts": "348,85 368,85 624,289", "hw": 70, "hh": 56, "hy": 289}, {"n": "サブ", "c": "GR-SUB", "x": 198, "y": 122, "ax": 756, "ay": 304, "h": false, "w": 150, "pts": "348,149 368,149 756,304", "hw": 64, "hh": 56, "hy": 304}, {"n": "MX上", "c": "MX-U", "x": 870, "y": 1196, "ax": 1052, "ay": 579, "h": false, "w": 132, "pts": "936,1196 1052,579", "hw": 74, "hh": 62, "hy": 587}, {"n": "MX左", "c": "MX-L", "x": 732, "y": 1258, "ax": 994, "ay": 637, "h": false, "w": 132, "pts": "798,1258 994,637", "hw": 74, "hh": 62, "hy": 645}, {"n": "MX右", "c": "MX-R", "x": 1008, "y": 1258, "ax": 1076, "ay": 633, "h": false, "w": 132, "pts": "1074,1258 1076,633", "hw": 74, "hh": 62, "hy": 641}, {"n": "MX下", "c": "MX-D", "x": 870, "y": 1320, "ax": 1066, "ay": 692, "h": false, "w": 132, "pts": "936,1320 1066,692", "hw": 74, "hh": 62, "hy": 700}, {"n": "1段目・左", "c": "PB-1A", "x": 1209, "y": 50, "ax": 1201, "ay": 504, "h": false, "w": 150, "pts": "1284,104 1284,214 1201,504", "hw": 118, "hh": 78, "hy": 518}, {"n": "1段目・右", "c": "PB-1B", "x": 1427, "y": 50, "ax": 1308, "ay": 489, "h": false, "w": 150, "pts": "1502,104 1502,214 1308,489", "hw": 118, "hh": 78, "hy": 503}, {"n": "2段目・1", "c": "PB-2A", "x": 1100, "y": 118, "ax": 1160, "ay": 593, "h": false, "w": 150, "pts": "1175,172 1175,214 1160,593", "hw": 118, "hh": 78, "hy": 607}, {"n": "2段目・2", "c": "PB-2B", "x": 1318, "y": 118, "ax": 1271, "ay": 571, "h": false, "w": 150, "pts": "1393,172 1393,214 1271,571", "hw": 118, "hh": 78, "hy": 585}, {"n": "2段目・3", "c": "PB-2C", "x": 1536, "y": 118, "ax": 1382, "ay": 559, "h": false, "w": 150, "pts": "1611,172 1611,214 1382,559", "hw": 118, "hh": 78, "hy": 573}, {"n": "2段目・4", "c": "PB-2D", "x": 1754, "y": 118, "ax": 1498, "ay": 564, "h": false, "w": 150, "pts": "1829,172 1829,214 1498,564", "hw": 118, "hh": 78, "hy": 578}, {"n": "3段目・1", "c": "PB-3A", "x": 1236, "y": 1318, "ax": 1198, "ay": 675, "h": false, "w": 134, "pts": "1303,1318 1303,1252 1198,675", "hw": 118, "hh": 78, "hy": 689}, {"n": "3段目・2", "c": "PB-3B", "x": 1424, "y": 1318, "ax": 1313, "ay": 651, "h": false, "w": 134, "pts": "1491,1318 1491,1252 1313,651", "hw": 118, "hh": 78, "hy": 665}, {"n": "3段目・3", "c": "PB-3C", "x": 1612, "y": 1318, "ax": 1428, "ay": 639, "h": false, "w": 134, "pts": "1679,1318 1679,1252 1428,639", "hw": 118, "hh": 78, "hy": 653}, {"n": "3段目・4", "c": "PB-3D", "x": 1800, "y": 1318, "ax": 1548, "ay": 644, "h": false, "w": 134, "pts": "1867,1318 1867,1252 1548,644", "hw": 118, "hh": 78, "hy": 658}], "B": [[18, 20, 346, 174, "GRIP // TRIGGER UNIT"], [10, 830, 440, 232, "LEVER // 8-WAY"], [724, 1160, 436, 232, "MX // CROSS KEYS"], [1084, 12, 836, 180, "PANEL // OBSF-24 ROW 1-2"], [1222, 1280, 744, 112, "PANEL // ROW 3"]]};
 const P = L.P, POS = P.map(p => p.n);
 
 // KeyboardEvent.code → USB HIDの番号
@@ -141,13 +178,15 @@ const pf = () => cfg.pf[ed];
 const label = (i, s) => { const k = pf().keys[i][s]; return k ? ((pf().lb && pf().lb[i] && pf().lb[i][s]) || NAME[k] || ('#' + k)) : ''; };
 const pc = (v, t) => (v / t * 100) + '%';
 
-const elbow = p => p.x < 100 ? `${p.tx + 36},${p.ty}` : (p.y < 100 ? `${p.tx},${p.ty + 34}` : `${p.tx},${p.ty - 34}`);
 $('dev').innerHTML =
   `<img class="art" src="stick_lineart.png" alt="スティックの線画" style="left:${pc(L.OX, L.SW)};top:${pc(L.OY, L.SH)};width:${pc(L.IW, L.SW)}">` +
-  `<svg class="ov" viewBox="0 0 ${L.SW} ${L.SH}" preserveAspectRatio="none">` + P.map((p, i) => `<g id="g${i}" class="ld${p.h ? ' hid' : ''}"><polyline points="${p.tx},${p.ty} ${elbow(p)} ${p.ax},${p.ay}"/>${p.tri ? `<polygon points="${p.tri}"/>` : `<circle cx="${p.ax}" cy="${p.ay}" r="7"/>`}</g>`).join('') + `</svg>` +
-  `<div class="deco" style="left:${pc(210, L.SW)};top:${pc(22, L.SH)}">INPUT ASSIGNMENT MAP<br>STARWARD CONTROL UNIT</div>` +
-  `<div class="deco" style="left:${pc(16, L.SW)};top:${pc(1236, L.SH)}">REV.26 // 22CH</div>` +
-  P.map((p, i) => `<button class="k" id="k${i}" data-i="${i}" title="${p.n}" style="left:${pc(p.x, L.SW)};top:${pc(p.y, L.SH)};width:${pc(L.LW, L.SW)};height:${pc(L.LH, L.SH)}"><i>${p.c}</i><b></b></button>`).join('');
+  `<svg class="ov" viewBox="0 0 ${L.SW} ${L.SH}" preserveAspectRatio="none">` +
+  L.B.map(([x, y, w, h, t]) => `<g class="grp"><path d="M${x + 14},${y}H${x + w}V${y + h - 14}L${x + w - 14},${y + h}H${x}V${y + 14}Z"/><text x="${x + 12}" y="${y + 22}">${t}</text></g>`).join('') +
+  P.map((p, i) => `<g id="g${i}" class="ld${p.h ? ' hid' : ''}"><polyline points="${p.pts}"/>${p.tri ? `<polygon points="${p.tri}"/>` : `<circle cx="${p.ax}" cy="${p.ay}" r="7"/>`}</g>`).join('') + `</svg>` +
+  `<div class="deco" style="left:${pc(392, L.SW)};top:${pc(26, L.SH)}">INPUT ASSIGNMENT MAP<br>STARWARD CONTROL UNIT</div>` +
+  `<div class="deco" style="left:${pc(16, L.SW)};top:${pc(1366, L.SH)}">REV.26 // 22CH</div>` +
+  P.map((p, i) => p.h && i !== 0 ? '' : `<div class="hs" id="h${i}" data-i="${i}" title="${p.n}" style="left:${pc(p.ax - p.hw / 2, L.SW)};top:${pc(p.hy - p.hh / 2, L.SH)};width:${pc(p.hw, L.SW)};height:${pc(p.hh, L.SH)}"></div>`).join('') +
+  P.map((p, i) => `<button class="k" id="k${i}" data-i="${i}" title="${p.n}" style="left:${pc(p.x, L.SW)};top:${pc(p.y, L.SH)};width:${pc(p.w, L.SW)};height:${pc(L.LH, L.SH)}"><i>${p.c}</i><b></b></button>`).join('');
 $('special').innerHTML = '<option value="">一覧から選ぶ…</option>' + SPECIAL.map(h => `<option value="${h}">${NAME[h]}</option>`).join('');
 $('slots').innerHTML = [0, 1, 2, 3].map(s => `<div class="slot"><span>${s + 1}つ目</span><button class="sb" id="s${s}" data-s="${s}"></button><button id="x${s}" data-x="${s}" aria-label="${s + 1}つ目を消す">×</button></div>`).join('');
 
@@ -162,6 +201,7 @@ function render() {
     b.classList.toggle('sel', i === sel); b.classList.toggle('down', down.has(i));
     b.classList.toggle('miss', !!wizard && i >= wizard.map.length);
     b.classList.toggle('ask', !!wizard && i === wizard.map.length);
+    const h = $('h' + i); if (h) { h.classList.toggle('sel', i === sel); h.classList.toggle('down', down.has(i)); h.classList.toggle('ask', !!wizard && i === wizard.map.length); }
     $('g' + i).classList.toggle('on', i === sel || down.has(i) || (!!wizard && i === wizard.map.length));
   }
   $('selName').textContent = `選んだボタン：${POS[sel]}`;
@@ -201,7 +241,7 @@ document.addEventListener('keydown', e => {
   if (e.key && e.key.length === 1 && /[^\s]/.test(e.key) && !(h >= 4 && h <= 0x27)) name = e.key.toUpperCase();
   setSlot(h, name);
 }, true);
-$('dev').addEventListener('click', e => { const b = e.target.closest('.k'); if (!b) return; sel = +b.dataset.i; listen = -1; render(); });
+$('dev').addEventListener('click', e => { const b = e.target.closest('.k,.hs'); if (!b) return; sel = +b.dataset.i; listen = -1; render(); });
 $('tabs').addEventListener('click', async e => {
   if (e.target.id === 'useBtn') { await sendMsg({ c: 'cur', i: ed }); return; }
   const t = e.target.dataset.t; if (t == null) return; ed = +t; listen = -1; render();
