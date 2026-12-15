@@ -216,8 +216,8 @@ function render() {
     b.classList.toggle('listen', listen === s); b.classList.toggle('empty', !t && listen !== s);
     b.disabled = !cfg; $('x' + s).disabled = !cfg;
   }
-  const cmb = (gps, sec, what) => { const ps = gps.map(g => cfg.map.indexOf(g)); return `${ps.map(i => i < 0 ? '（未登録）' : P[i].c).join(' ＋ ')} を${sec}秒：${what}`; };
-  $('combos').innerHTML = cfg ? cmb([8, 9, 10, 11], 5, '設定ページを開く') + '<br>' + cmb([8, 11, 14, 18], 3, '書き込みモードに入る') : '本体とつなぐと、決まった同時押しのボタンがここに出ます。';
+  const cmb = (ps, sec, what) => `${ps.map(i => P[i].c).join(' ＋ ')} を${sec}秒：${what}`;
+  $('combos').innerHTML = cmb([8, 9, 10, 11], 5, '設定ページを開く') + '<br>' + cmb([12, 13, 14, 15, 16, 17], 5, '書き込みモードに入る');
   $('save').disabled = !cfg || !dirty; $('wizBtn').disabled = !cfg; $('resetBtn').disabled = !cfg; $('special').disabled = !cfg;
   $('save').textContent = dirty ? '本体に保存（未保存の変更あり）' : '本体に保存';
 }
