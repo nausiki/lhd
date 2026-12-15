@@ -74,7 +74,8 @@ button.main{background:var(--acc);border-color:var(--acc);color:#1b1206;font-wei
 <div class="tabs" id="tabs"></div>
 <div class="wiz" id="wiz" hidden><span id="wizText"></span><button id="wizSkip">このキーをとばす</button><button id="wizStop">やめる</button></div>
 <div class="dev" id="dev"></div>
-<p class="hint">本体のボタンを押すと、ここの同じボタンが光ります。<br>MXの4つを5秒押し続けると、いつでもこのページが開きます。</p>
+<p class="hint">本体のボタンを押すと、ここの同じボタンが光ります。</p>
+<p class="hint" id="combos"></p>
 </div>
 <style>
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;align-self:start}
@@ -170,6 +171,8 @@ function render() {
     b.classList.toggle('listen', listen === s); b.classList.toggle('empty', !t && listen !== s);
     b.disabled = !cfg; $('x' + s).disabled = !cfg;
   }
+  const cmb = (gps, sec, what) => { const ps = gps.map(g => cfg.map.indexOf(g)); return `${ps.map(i => i < 0 ? '（未登録）' : P[i].c).join(' ＋ ')} を${sec}秒：${what}`; };
+  $('combos').innerHTML = cfg ? cmb([8, 9, 10, 11], 5, '設定ページを開く') + '<br>' + cmb([8, 11, 14, 18], 3, '書き込みモードに入る') : '本体とつなぐと、決まった同時押しのボタンがここに出ます。';
   $('save').disabled = !cfg || !dirty; $('wizBtn').disabled = !cfg; $('resetBtn').disabled = !cfg; $('special').disabled = !cfg;
   $('save').textContent = dirty ? '本体に保存（未保存の変更あり）' : '本体に保存';
 }
