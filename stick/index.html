@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Got
 </head>
 <body>
 <style>
-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:18px max(4vw,16px) 12px;max-width:1240px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:18px max(4vw,16px) 12px;max-width:1500px;margin:0 auto}
 h1{font-size:28px;line-height:1.1;margin:0;flex:1 1 auto}
 .pill{font-size:14px;padding:5px 12px;border-radius:99px;background:light-dark(#e9e6df,#2a3038);white-space:nowrap}
 .pill.on{background:light-dark(#dff3e7,#1f3b2a);color:light-dark(#1d6b40,#8fe3b0)}
@@ -30,9 +30,9 @@ button{font:inherit;font-size:15px;border-radius:10px;border:1px solid var(--lin
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 button.main{background:var(--acc);border-color:var(--acc);color:#1b1206;font-weight:700}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 max(4vw,16px) 32px;max-width:1240px;margin:0 auto}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:0 max(4vw,16px) 32px;max-width:1500px;margin:0 auto}
 @media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
-.notice{max-width:1240px;margin:0 auto 12px;padding:0 max(4vw,16px)}
+.notice{max-width:1500px;margin:0 auto 12px;padding:0 max(4vw,16px)}
 .notice div{background:light-dark(#fff1e6,#3a2615);color:light-dark(#8a3d00,#ffc38f);border-radius:12px;padding:12px 14px}
 </style>
 <header><h1>星の翼スティックの設定</h1><span class="pill" id="st">未接続</span><button class="main" id="conn">本体とつなぐ</button></header>
@@ -44,15 +44,26 @@ button.main{background:var(--acc);border-color:var(--acc);color:#1b1206;font-wei
 .tab{background:#262d35;border-color:#3a4048;color:#e9e7e2}
 .tab.on{background:var(--acc);border-color:var(--acc);color:#1b1206;font-weight:700}
 .run{font-size:13px;color:#a3a7ad;margin-left:auto}
-.dev{position:relative;width:100%;aspect-ratio:305/140;margin:0 auto}
-.zone{position:absolute;border:1px dashed #3a4048;border-radius:14px}
-.zone span{position:absolute;left:10px;top:6px;font-size:12px;color:#8e959e}
-.k{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1/1;border-radius:50%;border:2px solid #3a4048;background:#262d35;color:#e9e7e2;display:flex;justify-content:center;align-items:center;padding:2px;cursor:pointer;font:inherit;text-align:center;line-height:1.1;transition:background .06s,border-color .06s;min-height:0}
-.k.sq{border-radius:8px}
-.k b{font-size:clamp(9px,1.35vw,13px);font-weight:700;overflow-wrap:anywhere}
-.k.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.dev{position:relative;width:100%;aspect-ratio:1900/1290;container-type:inline-size;margin:0 auto;border:1px solid #2e3843;border-radius:10px;overflow:hidden;
+ background-color:#141a20;background-image:linear-gradient(rgba(127,179,201,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(127,179,201,.07) 1px,transparent 1px);background-size:2.6316% 3.876%}
+.art{position:absolute;pointer-events:none;user-select:none}
+.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ld polyline{fill:none;stroke:#6f7f8c;stroke-width:2}
+.ld circle{fill:#141a20;stroke:#6f7f8c;stroke-width:2.5}
+.ld.hid polyline{stroke-dasharray:9 7}
+.ld.on polyline{stroke:var(--acc);stroke-width:3}
+.ld.on circle{stroke:var(--acc);fill:var(--acc)}
+.ld polygon{fill:rgba(127,179,201,.25);stroke:#7fb3c9;stroke-width:2;stroke-linejoin:round}
+.ld.hid polygon{fill:none;stroke-dasharray:5 4}
+.ld.on polygon{fill:var(--acc);stroke:var(--acc)}
+.deco{position:absolute;font:500 max(9px,.85cqw)/1.3 ui-monospace,Consolas,monospace;color:#5d7a8a;letter-spacing:.12em;pointer-events:none;white-space:nowrap}
+.k{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.15cqw;padding:0 .7cqw;border:1px solid #3d4955;border-left:3px solid #7fb3c9;border-radius:2px;background:rgba(24,31,38,.92);color:#e9e7e2;cursor:pointer;font:inherit;text-align:left;min-height:0;overflow:hidden;transition:background .06s,border-color .06s}
+.k i{font:500 max(9px,.72cqw)/1 ui-monospace,Consolas,monospace;font-style:normal;color:#7fb3c9;letter-spacing:.08em}
+.k b{font-size:max(11px,1.3cqw);font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.k.sel{border-color:var(--acc);border-left-color:var(--acc)}
 .k.down{background:var(--acc);color:#1b1206}
-.k.miss{border-style:dashed}
+.k.down i{color:#1b1206}
+.k.miss{border-style:dashed;border-left-style:solid}
 .k.ask{border-color:var(--acc);border-style:solid;animation:ask .8s infinite}
 @keyframes ask{50%{background:#5a3412}}
 .hint{color:#a3a7ad;font-size:14px;text-align:center;margin:14px 0 0}
@@ -99,16 +110,10 @@ select{font:inherit;font-size:15px;width:100%;min-height:44px;border-radius:10px
 {
 const $ = id => document.getElementById(id);
 const N = 22;
-// 図の位置（mm、設計図の座標。y は手前ほど大きい）と形
-const P = [
- ['レバー上', -93, 47, 21, 'sq'], ['レバー左', -119, 72, 21, 'sq'], ['レバー下', -93, 97, 21, 'sq'], ['レバー右', -67, 72, 21, 'sq'],
- ['人差し指', -126, 118, 38, 'sq', 13], ['中指', -126, 134, 38, 'sq', 13], ['メイン', -82, 126, 17, 'sq'], ['サブ', -61, 126, 17, 'sq'],
- ['MX上', 0, 55, 17, 'sq'], ['MX左', -16, 75, 17, 'sq'], ['MX右', 4, 75, 17, 'sq'], ['MX下', 0, 95, 17, 'sq'],
- ['1段目・左', 41.5, 23, 25], ['1段目・右', 70.5, 19, 25],
- ['2段目・1', 27, 56, 25], ['2段目・2', 56, 50, 25], ['2段目・3', 85, 48, 25], ['2段目・4', 114, 52, 25],
- ['3段目・1', 33, 86, 25], ['3段目・2', 62, 80, 25], ['3段目・3', 91, 78, 25], ['3段目・4', 120, 82, 25]];
-const X0 = -160, W = 305, Y0 = 2, H = 140;
-const POS = P.map(p => p[0]);
+// 図：3Dデータからトレスした線画と、引き出し線つきのラベル（座標は 1900×1290 の画面）
+const L = {"SW": 1900, "SH": 1290, "OX": 250, "OY": 120, "IW": 1400, "IH": 1016, "LW": 150, "LH": 58, "P": [{"n": "レバー上", "c": "LV-U", "x": 16, "y": 380, "ax": 554, "ay": 485, "tx": 166, "ty": 409.0, "h": true, "tri": "554,470 526,500 580,496"}, {"n": "レバー左", "c": "LV-L", "x": 16, "y": 560, "ax": 339, "ay": 634, "tx": 166, "ty": 589.0, "h": false, "tri": "314,636 358,654 362,613"}, {"n": "レバー下", "c": "LV-D", "x": 16, "y": 800, "ax": 545, "ay": 777, "tx": 166, "ty": 829.0, "h": false, "tri": "544,796 576,759 515,763"}, {"n": "レバー右", "c": "LV-R", "x": 340, "y": 1216, "ax": 758, "ay": 611, "tx": 415.0, "ty": 1216, "h": false, "tri": "782,609 737,592 738,632"}, {"n": "人差し指", "c": "GR-IDX", "x": 16, "y": 40, "ax": 506, "ay": 175, "tx": 166, "ty": 69.0, "h": true}, {"n": "中指", "c": "GR-MID", "x": 16, "y": 110, "ax": 517, "ay": 256, "tx": 166, "ty": 139.0, "h": true}, {"n": "メイン", "c": "GR-MAIN", "x": 16, "y": 180, "ax": 494, "ay": 239, "tx": 166, "ty": 209.0, "h": false}, {"n": "サブ", "c": "GR-SUB", "x": 560, "y": 16, "ax": 626, "ay": 254, "tx": 635.0, "ty": 74, "h": false}, {"n": "MX上", "c": "MX-U", "x": 676, "y": 1216, "ax": 922, "ay": 529, "tx": 751.0, "ty": 1216, "h": false}, {"n": "MX左", "c": "MX-L", "x": 508, "y": 1216, "ax": 864, "ay": 587, "tx": 583.0, "ty": 1216, "h": false}, {"n": "MX右", "c": "MX-R", "x": 1012, "y": 1216, "ax": 946, "ay": 583, "tx": 1087.0, "ty": 1216, "h": false}, {"n": "MX下", "c": "MX-D", "x": 844, "y": 1216, "ax": 936, "ay": 642, "tx": 919.0, "ty": 1216, "h": false}, {"n": "1段目・左", "c": "PB-1A", "x": 944, "y": 16, "ax": 1071, "ay": 454, "tx": 1019.0, "ty": 74, "h": false}, {"n": "1段目・右", "c": "PB-1B", "x": 1328, "y": 16, "ax": 1178, "ay": 439, "tx": 1403.0, "ty": 74, "h": false}, {"n": "2段目・1", "c": "PB-2A", "x": 752, "y": 16, "ax": 1030, "ay": 543, "tx": 827.0, "ty": 74, "h": false}, {"n": "2段目・2", "c": "PB-2B", "x": 1136, "y": 16, "ax": 1141, "ay": 521, "tx": 1211.0, "ty": 74, "h": false}, {"n": "2段目・3", "c": "PB-2C", "x": 1520, "y": 16, "ax": 1252, "ay": 509, "tx": 1595.0, "ty": 74, "h": false}, {"n": "2段目・4", "c": "PB-2D", "x": 1712, "y": 16, "ax": 1368, "ay": 514, "tx": 1787.0, "ty": 74, "h": false}, {"n": "3段目・1", "c": "PB-3A", "x": 1180, "y": 1216, "ax": 1068, "ay": 625, "tx": 1255.0, "ty": 1216, "h": false}, {"n": "3段目・2", "c": "PB-3B", "x": 1348, "y": 1216, "ax": 1183, "ay": 601, "tx": 1423.0, "ty": 1216, "h": false}, {"n": "3段目・3", "c": "PB-3C", "x": 1516, "y": 1216, "ax": 1298, "ay": 589, "tx": 1591.0, "ty": 1216, "h": false}, {"n": "3段目・4", "c": "PB-3D", "x": 1684, "y": 1216, "ax": 1418, "ay": 594, "tx": 1759.0, "ty": 1216, "h": false}]};
+const P = L.P, POS = P.map(p => p.n);
+
 // KeyboardEvent.code → USB HIDの番号
 const HID = {}, NAME = {};
 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((c, i) => { HID['Key' + c] = 4 + i; NAME[4 + i] = c; });
@@ -133,24 +138,30 @@ const down = new Set();
 const say = t => { $('msg').textContent = t; };
 const pf = () => cfg.pf[ed];
 const label = (i, s) => { const k = pf().keys[i][s]; return k ? ((pf().lb && pf().lb[i] && pf().lb[i][s]) || NAME[k] || ('#' + k)) : ''; };
-const px = x => ((x - X0) / W * 100) + '%', py = y => ((y - Y0) / H * 100) + '%';
+const pc = (v, t) => (v / t * 100) + '%';
 
-const zone = (x, y, w, h, t) => `<div class="zone" style="left:${px(x)};top:${py(y)};width:${w / W * 100}%;height:${h / H * 100}%"><span>${t}</span></div>`;
-$('dev').innerHTML = zone(-155, 6, 112, 136, 'グリップとレバー') + zone(-33, 3, 170, 108, 'パネル') +
-  P.map((p, i) => `<button class="k${p[4] ? ' ' + p[4] : ''}" id="k${i}" data-i="${i}" title="${p[0]}" style="left:${px(p[1])};top:${py(p[2])};width:${p[3] / W * 100}%;aspect-ratio:${p[3]}/${p[5] || p[3]}"><b></b></button>`).join('');
+const elbow = p => p.x < 100 ? `${p.tx + 36},${p.ty}` : (p.y < 100 ? `${p.tx},${p.ty + 34}` : `${p.tx},${p.ty - 34}`);
+$('dev').innerHTML =
+  `<img class="art" src="stick_lineart.png" alt="スティックの線画" style="left:${pc(L.OX, L.SW)};top:${pc(L.OY, L.SH)};width:${pc(L.IW, L.SW)}">` +
+  `<svg class="ov" viewBox="0 0 ${L.SW} ${L.SH}" preserveAspectRatio="none">` + P.map((p, i) => `<g id="g${i}" class="ld${p.h ? ' hid' : ''}"><polyline points="${p.tx},${p.ty} ${elbow(p)} ${p.ax},${p.ay}"/>${p.tri ? `<polygon points="${p.tri}"/>` : `<circle cx="${p.ax}" cy="${p.ay}" r="7"/>`}</g>`).join('') + `</svg>` +
+  `<div class="deco" style="left:${pc(210, L.SW)};top:${pc(22, L.SH)}">INPUT ASSIGNMENT MAP<br>STARWARD CONTROL UNIT</div>` +
+  `<div class="deco" style="left:${pc(16, L.SW)};top:${pc(1236, L.SH)}">REV.26 // 22CH</div>` +
+  P.map((p, i) => `<button class="k" id="k${i}" data-i="${i}" title="${p.n}" style="left:${pc(p.x, L.SW)};top:${pc(p.y, L.SH)};width:${pc(L.LW, L.SW)};height:${pc(L.LH, L.SH)}"><i>${p.c}</i><b></b></button>`).join('');
 $('special').innerHTML = '<option value="">一覧から選ぶ…</option>' + SPECIAL.map(h => `<option value="${h}">${NAME[h]}</option>`).join('');
 $('slots').innerHTML = [0, 1, 2, 3].map(s => `<div class="slot"><span>${s + 1}つ目</span><button class="sb" id="s${s}" data-s="${s}"></button><button id="x${s}" data-x="${s}" aria-label="${s + 1}つ目を消す">×</button></div>`).join('');
 
+const p0 = i => P[i].n;
 function render() {
   $('tabs').hidden = !cfg || cfg.pf.length < 2;
   $('tabs').innerHTML = cfg && cfg.pf.length > 1 ? cfg.pf.map((p, i) => `<button class="tab${i === ed ? ' on' : ''}" data-t="${i}">${p.name}</button>`).join('') +
     `<span class="run">本体は今「${cfg.pf[cfg.cur].name}」で動作中</span>` + (cfg.cur !== ed ? `<button class="tab" id="useBtn">このモードを本体で使う</button>` : '') : '';
   for (let i = 0; i < N; i++) {
     const b = $('k' + i), names = cfg ? [0, 1, 2, 3].map(s => label(i, s)).filter(Boolean) : [];
-    b.querySelector('b').textContent = cfg ? (names.join('+') || '—') : '';
+    b.querySelector('b').textContent = cfg ? (names.join('+') || '—') : p0(i);
     b.classList.toggle('sel', i === sel); b.classList.toggle('down', down.has(i));
     b.classList.toggle('miss', !!wizard && i >= wizard.map.length);
     b.classList.toggle('ask', !!wizard && i === wizard.map.length);
+    $('g' + i).classList.toggle('on', i === sel || down.has(i) || (!!wizard && i === wizard.map.length));
   }
   $('selName').textContent = `選んだボタン：${POS[sel]}`;
   for (let s = 0; s < 4; s++) {
