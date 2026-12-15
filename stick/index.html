@@ -100,7 +100,7 @@ const N = 22;
 // 図の位置（mm、設計図の座標。y は手前ほど大きい）と形
 const P = [
  ['レバー上', -93, 47, 21, 'sq'], ['レバー左', -119, 72, 21, 'sq'], ['レバー下', -93, 97, 21, 'sq'], ['レバー右', -67, 72, 21, 'sq'],
- ['人差し指', -138, 132, 22], ['中指', -111, 132, 22], ['メイン', -84, 132, 22], ['サブ', -57, 132, 22],
+ ['人差し指', -126, 118, 38, 'sq', 13], ['中指', -126, 134, 38, 'sq', 13], ['メイン', -82, 126, 17, 'sq'], ['サブ', -61, 126, 17, 'sq'],
  ['MX上', 0, 55, 17, 'sq'], ['MX左', -16, 75, 17, 'sq'], ['MX右', 4, 75, 17, 'sq'], ['MX下', 0, 95, 17, 'sq'],
  ['1段目・左', 41.5, 23, 25], ['1段目・右', 70.5, 19, 25],
  ['2段目・1', 27, 56, 25], ['2段目・2', 56, 50, 25], ['2段目・3', 85, 48, 25], ['2段目・4', 114, 52, 25],
@@ -135,7 +135,7 @@ const px = x => ((x - X0) / W * 100) + '%', py = y => ((y - Y0) / H * 100) + '%'
 
 const zone = (x, y, w, h, t) => `<div class="zone" style="left:${px(x)};top:${py(y)};width:${w / W * 100}%;height:${h / H * 100}%"><span>${t}</span></div>`;
 $('dev').innerHTML = zone(-155, 6, 112, 136, 'グリップとレバー') + zone(-33, 3, 170, 108, 'パネル') +
-  P.map((p, i) => `<button class="k${p[4] ? ' ' + p[4] : ''}" id="k${i}" data-i="${i}" title="${p[0]}" style="left:${px(p[1])};top:${py(p[2])};width:${p[3] / W * 100}%"><b></b></button>`).join('');
+  P.map((p, i) => `<button class="k${p[4] ? ' ' + p[4] : ''}" id="k${i}" data-i="${i}" title="${p[0]}" style="left:${px(p[1])};top:${py(p[2])};width:${p[3] / W * 100}%;aspect-ratio:${p[3]}/${p[5] || p[3]}"><b></b></button>`).join('');
 $('special').innerHTML = '<option value="">一覧から選ぶ…</option>' + SPECIAL.map(h => `<option value="${h}">${NAME[h]}</option>`).join('');
 $('slots').innerHTML = [0, 1, 2, 3].map(s => `<div class="slot"><span>${s + 1}つ目</span><button class="sb" id="s${s}" data-s="${s}"></button><button id="x${s}" data-x="${s}" aria-label="${s + 1}つ目を消す">×</button></div>`).join('');
 
