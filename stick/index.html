@@ -69,7 +69,8 @@ button.main{background:var(--acc);border-color:var(--acc);color:#1b1206;font-wei
 .lead circle{fill:#141a20;stroke:#6f7f8c;stroke-width:2.5}
 .deco{position:absolute;font:500 max(9px,.85cqw)/1.3 ui-monospace,Consolas,monospace;color:#5d7a8a;letter-spacing:.12em;pointer-events:none;white-space:nowrap}
 .k{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.15cqw;padding:0 .7cqw;border:1px solid #3d4955;border-left:3px solid #7fb3c9;border-radius:2px;background:rgba(24,31,38,.92);color:#e9e7e2;cursor:pointer;font:inherit;text-align:left;min-height:0;overflow:hidden;transition:background .06s,border-color .06s}
-.k i{font:500 max(9px,.72cqw)/1 ui-monospace,Consolas,monospace;font-style:normal;color:#7fb3c9;letter-spacing:.08em}
+.k i{display:flex;width:100%;font:500 max(9px,.66cqw)/1 ui-monospace,Consolas,monospace;font-style:normal;color:#7fb3c9;letter-spacing:.04em;white-space:nowrap}
+.k i u{margin-left:auto;text-decoration:none;color:#56707f;font-size:.85em}
 .k b{font-size:max(11px,1.3cqw);font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .k.sel{border-color:var(--acc);border-left-color:var(--acc)}
 .k.down{background:var(--acc);color:#1b1206}
@@ -202,7 +203,7 @@ function render() {
     `<span class="run">本体は今「${cfg.pf[cfg.cur].name}」で動作中</span>` + (cfg.cur !== ed ? `<button class="tab" id="useBtn">このモードを本体で使う</button>` : '') : '';
   for (let i = 0; i < N; i++) {
     const b = $('k' + i), names = cfg ? [0, 1, 2, 3].map(s => label(i, s)).filter(Boolean) : [];
-    b.querySelector('i').textContent = P[i].c + (cfg && cfg.map[i] >= 0 ? ' · GP' + cfg.map[i] : '');
+    b.querySelector('i').innerHTML = P[i].c + (cfg && cfg.map[i] >= 0 ? `<u>GP${cfg.map[i]}</u>` : '');
     b.querySelector('b').textContent = cfg ? (names.join('+') || '—') : p0(i);
     b.classList.toggle('sel', i === sel); b.classList.toggle('down', down.has(i));
     b.classList.toggle('miss', !!wizard && i >= wizard.map.length);
@@ -218,7 +219,8 @@ function render() {
     b.disabled = !cfg; $('x' + s).disabled = !cfg;
   }
   const cmb = (ps, sec, what) => `${ps.map(i => P[i].c).join(' ＋ ')} を${sec}秒：${what}`;
-  $('combos').innerHTML = cmb([8, 9, 10, 11], 5, '設定ページを開く') + '<br>' + cmb([12, 13, 14, 15, 16, 17], 5, '書き込みモードに入る');
+  const byGp = gps => gps.map(g => cfg.map.indexOf(g)).filter(i => i >= 0).sort((a, b) => a - b);
+  $('combos').innerHTML = cfg ? cmb(byGp([8, 9, 10, 11]), 5, '設定ページを開く') + '<br>' + cmb(byGp([12, 13, 14, 15, 16, 17]), 5, '書き込みモードに入る') : '本体とつなぐと、決まった同時押しのボタンがここに出ます。';
   $('save').disabled = !cfg || !dirty; $('wizBtn').disabled = !cfg; $('resetBtn').disabled = !cfg; $('special').disabled = !cfg;
   $('save').textContent = dirty ? '本体に保存（未保存の変更あり）' : '本体に保存';
 }
