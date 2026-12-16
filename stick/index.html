@@ -203,7 +203,7 @@ function render() {
     `<span class="run">本体は今「${cfg.pf[cfg.cur].name}」で動作中</span>` + (cfg.cur !== ed ? `<button class="tab" id="useBtn">このモードを本体で使う</button>` : '') : '';
   for (let i = 0; i < N; i++) {
     const b = $('k' + i), names = cfg ? [0, 1, 2, 3].map(s => label(i, s)).filter(Boolean) : [];
-    b.querySelector('i').innerHTML = P[i].c + (cfg && cfg.map[i] >= 0 ? `<u>GP${cfg.map[i]}</u>` : '');
+    b.querySelector('i').textContent = P[i].c;
     b.querySelector('b').textContent = cfg ? (names.join('+') || '—') : p0(i);
     b.classList.toggle('sel', i === sel); b.classList.toggle('down', down.has(i));
     b.classList.toggle('miss', !!wizard && i >= wizard.map.length);
